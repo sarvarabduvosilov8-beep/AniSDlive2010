@@ -1,0 +1,26 @@
+node_modules
+.next
+out
+.env
+.env.local
+.env.*
+!.env.example
+.wrangler
+.vercel
+*.log
+.DS_Store
+next-env.d.ts
+tsconfig.tsbuildinfo
+
+# Build va Freebuff chiqimlari
+/freebuff-sites-build/
+/.open-next/
+/.wrangler/
+.open-next
+freebuff-sites-build
+freebuff.wrangler.jsonc
+freebuff.open-next.config.ts
+cache/
+
+# Skrinshotlar (lokal tekshiruv rasmlari)
+/*.png
