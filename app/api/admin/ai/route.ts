@@ -3,6 +3,7 @@ import { one, q, run } from "@/lib/db";
 import { getStats } from "@/lib/queries";
 import { mainToken, tg } from "@/lib/bot-watch";
 import { hashPassword, verifyPassword } from "@/lib/auth";
+import { getSertixAiSetting, setSertixAiSetting } from "@/lib/sertix-ai-settings";
 
 export const dynamic = "force-dynamic";
 
@@ -380,7 +381,8 @@ export async function POST(request: Request) {
   const messages: any[] = Array.isArray(body?.messages) ? body.messages : [];
 
   // AI password tekshirish (faqat server tomonida: env yoki DB hash)
-  const envPwd = (process.env.DILNURA_AI_PASSWORD || "").trim();
+  const envPwd = (process.env.SERTIX_AI_PASSWORD || process.env.DILNURA_AI_PASSWORD || "").trim();
+  const storedHash = await getSertixAiSetting("sertix_ai_password_hash");
   if (envPwd) {
     // Timing-safe taqqoslash
     if (password.length !== envPwd.length) {
@@ -389,21 +391,14 @@ export async function POST(request: Request) {
     let diff = 0;
     for (let i = 0; i < password.length; i++) diff |= password.charCodeAt(i) ^ envPwd.charCodeAt(i);
     if (diff !== 0) return Response.json({ error: "AI parol noto'g'ri" }, { status: 401 });
-  } else {
-    // DB hash (eski 'ai_password_hash' kaliti endi ishlatilmaydi — eski parol bekor qilinadi)
-    const stored = await one<{ value: string }>("SELECT value FROM settings WHERE key = 'dilnura_ai_password_hash'");
-    const storedHash = stored?.value || null;
-    if (!storedHash) {
-      if (!password || password.length < 4) {
-        return Response.json({ error: "Birinchi marta: AI parol o'rnating (kamida 4 belgi)." }, { status: 400 });
-      }
-      await run("INSERT INTO settings (key, value) VALUES ('dilnura_ai_password_hash', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", [
-        await hashPassword(password),
-      ]);
-    } else {
-      const ok = await verifyPassword(password, storedHash);
-      if (!ok) return Response.json({ error: "AI parol noto'g'ri" }, { status: 401 });
+  } else if (!storedHash) {
+    if (!password || password.length < 4) {
+      return Response.json({ error: "Birinchi marta: AI parol o'rnating (kamida 4 belgi)." }, { status: 400 });
     }
+    await setSertixAiSetting("sertix_ai_password_hash", await hashPassword(password));
+  } else {
+    const ok = await verifyPassword(password, storedHash);
+    if (!ok) return Response.json({ error: "AI parol noto'g'ri" }, { status: 401 });
   }
 
   const cfg = await aiConfig();
@@ -413,7 +408,7 @@ export async function POST(request: Request) {
     });
   }
 
-  const systemPrompt = `Sizning ismingiz Dilnura. Siz AniSDlive saytining admin AI yordamchisisiz. Sayt haqida to'liq bilimga egasiz (maxfiy kalitlar va parollar bundan mustasno).
+  const systemPrompt = `Siz Sertix-AI — AniSDlive saytining admin AI yordamchisisiz. Sayt haqida to'liq bilimga egasiz (maxfiy kalitlar va parollar bundan mustasno).
 
 === SAYT HAQIDA ===
 AniSDlive — zamonaviy anime katalogi (Next.js 16, Cloudflare Workers / Freebuff Sites). Foydalanuvchilar anime ko'radi, reyting va izoh qoldiradi, sevimlilar va ko'rish tarixi. Telegram Mini App ham bor.
@@ -428,7 +423,7 @@ episodes (id, anime_id, number, title, source, created_at) — source: tg:<file_
 comments (id, user_id, anime_id, body, rating, hidden, created_at)
 users (id, username, role admin/user, tg_id, ...)
 posters (id, mime, data BLOB)
-settings (key, value) — ingest_bot_token, ingest_channel_id, ingest_webhook_secret, ai_password_hash, ai_api_key, ai_model, ai_base_url, ingest_commands_version
+settings (key, value) — Sertix-AI password, bot token va webhook secret; ingest_bot_token, ai_api_key, ai_model, ai_base_url
 bot_states (chat_id, step, data, updated_at) — admin suhbat holatlari
 
 === BOTLAR ===

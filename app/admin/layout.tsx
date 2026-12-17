@@ -26,7 +26,7 @@ export default async function AdminLayout({
     { href: "/admin/settings#seasons", label: "🎬 Fasllar" },
     { href: "/admin/settings#ai", label: "🧠 AI (Groq)" },
     { href: "/admin/storage", label: "🗂 Storage" },
-    { href: "/admin/ai", label: "🤖 Dilnura" },
+    { href: "/admin/ai", label: "🤖 Sertix-AI" },
     { href: "/admin/channel", label: "📢 Kanalga yuborish" },
   ];
 

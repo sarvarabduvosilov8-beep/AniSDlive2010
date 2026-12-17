@@ -1,5 +1,6 @@
 import { getCurrentUser } from "@/lib/auth";
 import { one, run } from "@/lib/db";
+import { getSertixAiSetting, setSertixAiSetting } from "@/lib/sertix-ai-settings";
 
 export const dynamic = "force-dynamic";
 
@@ -12,8 +13,8 @@ export async function POST(request: Request) {
   const key = String(body?.key || "").trim();
   const model = String(body?.model || "").trim();
   const baseUrl = String(body?.baseUrl || "").trim();
-  const dilnuraToken = String(body?.dilnuraToken || "").trim();
-  const dilnuraSecret = String(body?.dilnuraSecret || "").trim();
+  const sertixAiToken = String(body?.sertixAiToken || "").trim();
+  const sertixAiSecret = String(body?.sertixAiSecret || "").trim();
 
   // AI password tekshirish (ixtiyoriy, lekin tavsiya)
   const stored = await one<{ value: string }>("SELECT value FROM settings WHERE key = 'ai_password_hash'");
@@ -30,11 +31,11 @@ export async function POST(request: Request) {
   if (baseUrl) {
     await run("INSERT INTO settings (key, value) VALUES ('ai_base_url', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", [baseUrl]);
   }
-  if (dilnuraToken) {
-    await run("INSERT INTO settings (key, value) VALUES ('dilnura_bot_token', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", [dilnuraToken]);
+  if (sertixAiToken) {
+    await setSertixAiSetting("sertix_ai_bot_token", sertixAiToken);
   }
-  if (dilnuraSecret) {
-    await run("INSERT INTO settings (key, value) VALUES ('dilnura_webhook_secret', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", [dilnuraSecret]);
+  if (sertixAiSecret) {
+    await setSertixAiSetting("sertix_ai_webhook_secret", sertixAiSecret);
   }
   return Response.json({ ok: true });
 }
@@ -47,12 +48,12 @@ export async function GET() {
   const key = await one<{ value: string }>("SELECT value FROM settings WHERE key = 'ai_api_key'");
   const model = await one<{ value: string }>("SELECT value FROM settings WHERE key = 'ai_model'");
   const url = await one<{ value: string }>("SELECT value FROM settings WHERE key = 'ai_base_url'");
-  const dt = await one<{ value: string }>("SELECT value FROM settings WHERE key = 'dilnura_bot_token'");
+  const sertixAiToken = await getSertixAiSetting("sertix_ai_bot_token");
   return Response.json({
     hasKey: !!key?.value,
     keyMasked: key?.value ? key.value.slice(0, 6) + "…" : "",
     model: model?.value || "openai/gpt-oss-120b",
     baseUrl: url?.value || "https://api.groq.com/openai/v1",
-    hasDilnuraToken: !!dt?.value,
+    hasSertixAiToken: !!sertixAiToken,
   });
 }

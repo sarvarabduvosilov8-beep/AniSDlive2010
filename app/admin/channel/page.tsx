@@ -25,7 +25,7 @@ export default function AdminChannelPage() {
       <div className="panel glass">
         <div className="h3">📢 Kanalga yuborish (@AniSDlive)</div>
         <p className="small muted">
-          Bu yerda istalgan matn va rasmni public kanalga yuborishingiz mumkin. Dilnura AI ham shu kanalga yubora oladi.
+          Bu yerda istalgan matn va rasmni public kanalga yuborishingiz mumkin. Sertix-AI ham shu kanalga yubora oladi.
         </p>
         <div className="field">
           <label className="label">Matn</label>

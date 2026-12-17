@@ -369,6 +369,12 @@ export function ensureSchema(): Promise<void> {
   if (schemaReady) return schemaReady;
   schemaReady = (async () => {
     await pipeline(SCHEMA.map((sql) => ({ sql })));
+    await pipeline([
+      { sql: "INSERT OR IGNORE INTO settings (key, value) SELECT 'sertix_ai_password_hash', value FROM settings WHERE key = 'dilnura_ai_password_hash'" },
+      { sql: "INSERT OR IGNORE INTO settings (key, value) SELECT 'sertix_ai_bot_token', value FROM settings WHERE key = 'dilnura_bot_token'" },
+      { sql: "INSERT OR IGNORE INTO settings (key, value) SELECT 'sertix_ai_webhook_secret', value FROM settings WHERE key = 'dilnura_webhook_secret'" },
+      { sql: "DELETE FROM settings WHERE key IN ('dilnura_ai_password_hash', 'dilnura_bot_token', 'dilnura_webhook_secret')" },
+    ]);
     const [count] = await pipeline([
       { sql: "SELECT COUNT(*) AS n FROM genres" },
     ]);

@@ -48,7 +48,7 @@ export default function AdminAIPage() {
   const [aiKey, setAiKey] = useState("");
   const [aiModel, setAiModel] = useState("openai/gpt-oss-120b");
   const [aiUrl, setAiUrl] = useState("https://api.groq.com/openai/v1");
-  const [dilnuraToken, setDilnuraToken] = useState("");
+  const [sertixAiToken, setSertixAiToken] = useState("");
   const [settingsMsg, setSettingsMsg] = useState("");
   const [webhookMsg, setWebhookMsg] = useState("");
 
@@ -62,9 +62,9 @@ export default function AdminAIPage() {
   }
   async function registerWebhook() {
     setWebhookMsg("");
-    const res = await fetch("/api/telegram-dilnura/setup", { method: "POST" });
+    const res = await fetch("/api/telegram-sertix-ai/setup", { method: "POST" });
     const j = await res.json().catch(() => ({}));
-    if (res.ok && j?.ok) setWebhookMsg("✅ Webhook ulandi");
+    if (res.ok && j?.ok) setWebhookMsg("✅ Sertix-AI webhook ulandi");
     else setWebhookMsg(j?.description || j?.error || "Xatolik");
   }
 
@@ -73,7 +73,7 @@ export default function AdminAIPage() {
     const res = await fetch("/api/admin/ai/settings", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ key: aiKey, model: aiModel, baseUrl: aiUrl, dilnuraToken }),
+      body: JSON.stringify({ key: aiKey, model: aiModel, baseUrl: aiUrl, sertixAiToken }),
     });
     const j = await res.json();
     if (res.ok) setSettingsMsg("✅ Saqlandi");
@@ -115,7 +115,7 @@ export default function AdminAIPage() {
   if (!unlocked) {
     return (
       <div className="panel glass" style={{ maxWidth: 420, margin: "40px auto" }}>
-        <h2 className="h3">🤖 Dilnura — parol</h2>
+        <h2 className="h3">🤖 Sertix-AI — parol</h2>
         <p className="small dim">AI bo'limiga kirish uchun alohida parolni kiriting.</p>
         <input
           type="password"
@@ -151,7 +151,7 @@ export default function AdminAIPage() {
     <div className="stack">
       <div className="panel glass">
         <div className="row spread">
-          <h2 className="h3" style={{ margin: 0 }}>🤖 Dilnura — AI yordamchi</h2>
+          <h2 className="h3" style={{ margin: 0 }}>🤖 Sertix-AI — AI yordamchi</h2>
           <Link href="/admin" className="btn btn-sm">← Admin</Link>
         </div>
         <p className="small dim">
@@ -190,14 +190,14 @@ export default function AdminAIPage() {
               style={{ width: "100%" }}
             />
             <input
-              value={dilnuraToken}
-              onChange={(e) => setDilnuraToken(e.target.value)}
-              placeholder="Dilnura Telegram bot token (BotFather'dan)"
+              value={sertixAiToken}
+              onChange={(e) => setSertixAiToken(e.target.value)}
+              placeholder="Sertix-AI Telegram bot token (BotFather'dan)"
               className="input"
               style={{ width: "100%" }}
             />
             <button className="btn btn-sm" onClick={registerWebhook} type="button">
-              🔗 Dilnura webhook'ni ulash
+              🔗 Sertix-AI webhook'ni ulash
             </button>
             {webhookMsg && <div className="small" style={{ marginTop: 4 }}>{webhookMsg}</div>}
             <div className="row" style={{ gap: 8 }}>
